@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ブランド査定帳</title>
+<meta name="claude:search" content="時計とバッグのブランド知識を学ぶ4択クイズの学習ページ。型番・刻印・素材・特徴からモデル名やブランドを当て、時計のしくみや査定で見るポイントも学ぶ。10問ずつ解き、間違えた問題は苦手として繰り返し出題され、一覧と検索で解説を読み返せる。えんじ色の査定トレーに置いた腕時計の文字盤で習得率を示す。単語帳やドリル、フラッシュカードに近い。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
+<style>
+/* VOICE: 店の査定カウンター。落ち着いて、迷わず押せる。
+   IDEA: 査定トレー（えんじのベルベット）に時計を置いて見る。
+   PICTURE: トレー上の無地の文字盤。ベゼルの弧が習得率。
+   COLOUR and TYPE: えんじ＋スチール、白地。Zen Kaku Gothic New ＋ BIZ UDPゴシック。
+   LAYOUT: 560pxの1カラム。クイズは上に進捗、下に「次へ」を固定。 */
+:root{--bg:#F2F1F3;--sf:#FFFFFF;--ink:#1B1619;--mu:#5F575D;--ln:#DCD6DA;--tray:#561F2D;--tray2:#3F1520;--ti:#FFFFFF;--ts:#E5C9D0;--ok:#16764F;--okb:#E2F2EA;--ng:#B83A27;--ngb:#FAE8E3;--fo:#2E54D3;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121015;--sf:#1C191F;--ink:#EDE8EB;--mu:#A69DA4;--ln:#352F37;--tray:#5A2131;--tray2:#401621;--ts:#E0C2CA;--ok:#55C79B;--okb:#10291E;--ng:#F2836B;--ngb:#36170F;--fo:#8EA8F5;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#121015;--sf:#1C191F;--ink:#EDE8EB;--mu:#A69DA4;--ln:#352F37;--tray:#5A2131;--tray2:#401621;--ts:#E0C2CA;--ok:#55C79B;--okb:#10291E;--ng:#F2836B;--ngb:#36170F;--fo:#8EA8F5;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+h1,h2,.disp{font-family:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;text-wrap:balance;margin:0}
+p{margin:0}button,input{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--fo);outline-offset:2px;border-radius:6px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:560px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left)) 40px;display:flex;flex-direction:column;gap:22px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.lbl{font-size:13px;font-weight:700;color:var(--mu)}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:12px}
+.tray{position:relative;display:flex;align-items:center;gap:16px;padding:20px 18px;border-radius:14px;color:var(--ti);
+  background:radial-gradient(120% 90% at 80% 20%,rgba(255,255,255,.10),transparent 60%),repeating-linear-gradient(115deg,rgba(255,255,255,.025) 0 2px,transparent 2px 5px),linear-gradient(160deg,var(--tray),var(--tray2));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 -14px 24px rgba(0,0,0,.18)}
+.tray-tx{flex:1;display:flex;flex-direction:column;gap:6px}
+.tray-top{font-size:12px;color:var(--ts)}
+.tray h1{font-size:clamp(28px,7.6vw,36px);font-weight:900;line-height:1.1;letter-spacing:.03em}
+.tray-sub{font-size:14px;color:var(--ts)}
+.dial{width:clamp(112px,32vw,150px);flex:none;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+#arc{transition:stroke-dasharray .9s cubic-bezier(.2,.7,.2,1)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.stat{padding:10px 14px;display:flex;flex-direction:column}.stat+.stat{border-left:1px solid var(--ln)}
+.stat span{font-size:12px;color:var(--mu)}.stat b{font:700 22px/1.3 "Zen Kaku Gothic New",sans-serif;font-variant-numeric:tabular-nums}
+.stat b small{font-size:13px;color:var(--mu);margin-left:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--ln);background:var(--sf);cursor:pointer;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.chip span{font-weight:400;color:var(--mu);font-size:12px}
+.chip[aria-pressed=true]{background:var(--tray);border-color:var(--tray);color:#fff}.chip[aria-pressed=true] span{color:var(--ts)}
+.btn{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:12px 16px;border-radius:12px;border:1px solid var(--ln);background:var(--sf);text-align:left;cursor:pointer;font-weight:700;line-height:1.45}
+.btn .g{flex:1;display:flex;flex-direction:column}.btn .s{font-weight:400;font-size:13px;color:var(--mu)}
+.btn-p{background:var(--tray);border-color:var(--tray);color:#fff}.btn-p .s{color:var(--ts)}
+.btn[aria-disabled=true]{opacity:.55;cursor:default}
+.btn-c{justify-content:center;text-align:center}
+.chev{font-size:22px;line-height:1;color:var(--mu)}.btn-p .chev{color:var(--ts)}
+.bars{padding:6px 14px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;font-size:14px}
+.bar+.bar{border-top:1px solid var(--ln)}
+.bar i{display:block;height:8px;border-radius:4px;background:var(--ln);overflow:hidden}
+.bar i b{display:block;height:100%;background:var(--tray);border-radius:4px}
+.bar em{font-style:normal;font-size:13px;color:var(--mu);white-space:nowrap;font-variant-numeric:tabular-nums}
+.foot{font-size:13px;color:var(--mu)}
+.link{background:none;border:0;padding:8px 2px;color:var(--mu);font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.confirm{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px;font-size:14px}
+.sbtn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--ln);background:var(--sf);font-weight:700;cursor:pointer}
+.sbtn.danger{background:var(--ng);border-color:var(--ng);color:#fff}
+</style>
+<main class="wrap" id="home">
+  <header class="tray">
+    <div class="tray-tx">
+      <p class="tray-top">査定スタッフの勉強用</p>
+      <h1>ブランド査定帳</h1>
+      <p class="tray-sub" id="catLabel">読み込み中…</p>
+    </div>
+    <svg class="dial" viewBox="0 0 120 120" aria-hidden="true">
+      <defs>
+        <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6F7F9"/><stop offset=".45" stop-color="#A9B0BA"/><stop offset=".7" stop-color="#E7EAEE"/><stop offset="1" stop-color="#8E959F"/></linearGradient>
+        <radialGradient id="face" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#34303A"/><stop offset="1" stop-color="#121116"/></radialGradient>
+        <line id="tk" x1="60" y1="22" x2="60" y2="28"/>
+      </defs>
+      <circle cx="60" cy="60" r="58" fill="url(#steel)"/>
+      <circle cx="60" cy="60" r="52" fill="#1C1A20"/>
+      <circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="5"/>
+      <circle id="arc" cx="60" cy="60" r="48" fill="none" stroke="#F3ECE4" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 60 60)"/>
+      <circle cx="60" cy="60" r="43" fill="url(#face)"/>
+      <g id="icoBag" style="display:none" fill="none" stroke="#E9E4EA" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M52.5 45v-5a7.5 7.5 0 0 1 15 0v5"/>
+        <path d="M42 45h36l-3 24H45z" fill="rgba(255,255,255,.08)"/>
+        <path d="M42.6 50h34.8" stroke-width="1.2" opacity=".6"/>
+      </g>
+      <g id="icoWatch">
+      <g stroke="#E9E4EA" stroke-width="2.4" stroke-linecap="round">
+        <use href="#tk"/><use href="#tk" transform="rotate(30 60 60)"/><use href="#tk" transform="rotate(60 60 60)"/><use href="#tk" transform="rotate(90 60 60)"/><use href="#tk" transform="rotate(120 60 60)"/><use href="#tk" transform="rotate(150 60 60)"/><use href="#tk" transform="rotate(180 60 60)"/><use href="#tk" transform="rotate(210 60 60)"/><use href="#tk" transform="rotate(240 60 60)"/><use href="#tk" transform="rotate(270 60 60)"/><use href="#tk" transform="rotate(300 60 60)"/><use href="#tk" transform="rotate(330 60 60)"/>
+      </g>
+      <text x="60" y="80" text-anchor="middle" font-size="7.5" fill="#BDB5BE" font-family="sans-serif">習得</text>
+      <text id="dialNum" x="60" y="93" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF" font-family="sans-serif">0/0</text>
+      <rect x="58.6" y="37" width="2.8" height="24" rx="1.4" fill="#F4F0F4" transform="rotate(-60 60 60)"/>
+      <rect x="59.1" y="25" width="1.8" height="36" rx=".9" fill="#F4F0F4" transform="rotate(60 60 60)"/>
+      <circle cx="60" cy="60" r="2.6" fill="#C9CED6"/>
+      </g>
+    </svg>
+  </header>
+
+  <div class="card stats">
+    <div class="stat"><span>問題</span><b id="sTotal">0</b></div>
+    <div class="stat"><span>習得</span><b id="sDone">0</b></div>
+    <div class="stat"><span>苦手</span><b id="sWeak">0</b></div>
+  </div>
+
+  <div class="stack">
+    <p class="lbl">出題する範囲</p>
+    <div class="chips" id="catChips" hidden></div>
+    <div class="chips" id="brandChips"></div>
+  </div>
+
+  <div class="stack">
+    <button class="btn btn-p" id="startBtn"><span class="g">おまかせ10問<span class="s">苦手と、まだ解いていない問題を多めに出します</span></span><span class="chev">›</span></button>
+    <button class="btn" id="weakBtn"><span class="g">苦手を復習<span class="s" id="weakSub">間違えた問題だけ</span></span><span class="chev">›</span></button>
+    <button class="btn" id="listBtn"><span class="g">問題と解説の一覧<span class="s">先に覚えたいとき・調べたいときに</span></span><span class="chev">›</span></button>
+  </div>
+
+  <div class="stack">
+    <p class="lbl">範囲ごとの習得</p>
+    <div class="card bars" id="brandBars"></div>
+  </div>
+
+  <p class="foot">2回続けて正解すると「習得」、間違えると「苦手」に入ります。記録はこの端末のブラウザに保存されます。<button class="link" id="resetBtn">記録をリセット</button></p>
+  <div class="card confirm" id="resetBox" hidden><span>この端末の学習記録をすべて消しますか？</span><button class="sbtn danger" id="resetYes">消す</button><button class="sbtn" id="resetNo">やめる</button></div>
+</main>
+
+<style>
+.qbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:10px 0;background:var(--bg)}
+.ibtn{min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--sf);cursor:pointer;font-size:14px;font-weight:700;white-space:nowrap}
+.prog{flex:1;height:8px;border-radius:4px;background:var(--ln);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--tray);transition:width .3s}
+.ptx{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{align-self:flex-start;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--tray);color:#fff}
+.qfig{margin:0;border-radius:12px;overflow:hidden;background:#fff;border:1px solid var(--ln)}
+.qfig img{display:block;width:100%;max-height:min(52vh,360px);object-fit:contain}
+#qText{font-size:clamp(19px,5.2vw,22px);font-weight:700;line-height:1.55}
+.ch{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--ln);background:var(--sf);text-align:left;cursor:pointer;font-weight:700;line-height:1.45}
+.ch .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--bg);color:var(--mu)}
+.ch:disabled{cursor:default}
+.ch.ok{border-color:var(--ok);background:var(--okb)}.ch.ok .k{background:var(--ok);color:#fff}
+.ch.ng{border-color:var(--ng);background:var(--ngb)}.ch.ng .k{background:var(--ng);color:#fff}
+.ch.dim{opacity:.55}
+.fb{padding:14px 16px;border-radius:12px;border:1px solid var(--ln);background:var(--sf);display:flex;flex-direction:column;gap:6px}
+.fb-h{font:700 17px/1.5 "Zen Kaku Gothic New",sans-serif}.fb.ok .fb-h{color:var(--ok)}.fb.ng .fb-h{color:var(--ng)}
+.fb-p{font-size:15px}
+.fb-n{font-size:13px;color:var(--mu)}
+.bbar{position:sticky;bottom:0;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+</style>
+<main class="wrap" id="quiz" hidden>
+  <div class="qbar"><button class="ibtn" id="quitBtn">やめる</button><div class="prog"><i id="progFill"></i></div><span class="ptx" id="progTxt">1/10</span></div>
+  <div class="stack">
+    <span class="tag" id="qType">問題</span>
+    <figure class="qfig" id="qFig" hidden><img id="qImg" alt="問題の写真"></figure>
+    <h2 id="qText"></h2>
+  </div>
+  <div class="stack" id="choices"></div>
+  <div class="fb" id="fb" hidden><p class="fb-h" id="fbHead"></p><p class="fb-p" id="fbPoint"></p><p class="fb-n" id="fbNote"></p></div>
+  <div class="bbar"><button class="btn btn-p btn-c" id="nextBtn" disabled>次へ</button></div>
+</main>
+
+<style>
+.score{font:900 clamp(44px,13vw,60px)/1.05 "Zen Kaku Gothic New",sans-serif;font-variant-numeric:tabular-nums}
+.score small{font-size:.45em;color:var(--ts);margin-left:4px}
+.qa{padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.qa-m{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;color:var(--mu)}
+.qa-m .tag{font-size:11px;padding:1px 8px}
+.mk{font-weight:700;border-radius:999px;padding:1px 8px;border:1px solid currentColor}
+.mk.done{color:var(--ok)}.mk.weak{color:var(--ng)}
+.qa-q{font-weight:700}
+.qa-a{font-weight:700;color:var(--tray)}
+:root[data-theme=dark] .qa-a{color:var(--ts)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .qa-a{color:var(--ts)}}
+.qa-p{font-size:14px;color:var(--mu)}
+.qa img{width:100%;max-height:220px;object-fit:contain;background:#fff;border-radius:8px;border:1px solid var(--ln)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.search{width:100%;min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid var(--ln);background:var(--sf);font-size:16px}
+.empty{padding:20px 16px;text-align:center;color:var(--mu);font-size:14px}
+</style>
+<main class="wrap" id="result" hidden>
+  <header class="tray">
+    <div class="tray-tx">
+      <p class="tray-top">今回の結果</p>
+      <p class="score"><span id="scoreNum">0</span><small id="scoreTotal">/10</small></p>
+      <p class="tray-sub" id="scoreMsg"></p>
+    </div>
+  </header>
+  <div class="stack" id="missWrap">
+    <p class="lbl">間違えた問題</p>
+    <div class="stack" id="missList"></div>
+  </div>
+  <div class="row2"><button class="btn btn-p btn-c" id="againBtn">次の10問</button><button class="btn btn-c" id="homeBtn">ホームへ</button></div>
+</main>
+
+<main class="wrap" id="list" hidden>
+  <div class="qbar"><button class="ibtn" id="backBtn">‹ 戻る</button><span class="ptx">問題と解説の一覧</span></div>
+  <input class="search" id="search" type="search" placeholder="型番・モデル名・ブランドで探す" autocomplete="off">
+  <div class="chips" id="listChips"></div>
+  <p class="lbl" id="listCount"></p>
+  <div class="stack" id="listItems"></div>
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY = 'brandSatei.v1', UIKEY = 'brandSatei.ui';
+let stats = {}, Q = [], run = null;
+const ui = { cat: '', brand: 'すべて' };
+try { stats = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { stats = {}; }
+try { Object.assign(ui, JSON.parse(localStorage.getItem(UIKEY)) || {}); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(stats)); localStorage.setItem(UIKEY, JSON.stringify(ui)); } catch (e) {} };
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function parseCSV(t) {
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+    else f += c;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim()));
+}
+function decode(buf) {
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); }
+  catch (e) { try { return new TextDecoder('shift_jis').decode(buf); } catch (e2) { return new TextDecoder().decode(buf); } }
+}
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+const st = x => stats[x.id];
+const status = x => { const s = st(x); if (!s) return 'new'; if (s.s >= 2) return 'done'; if (s.w > 0) return 'weak'; return 'seen'; };
+const W = { new: 3, weak: 5, seen: 2, done: 0.6 };
+const inCat = () => Q.filter(x => x.cat === ui.cat);
+let mainBrands = [];
+const group = x => mainBrands.includes(x.brand) ? x.brand : 'その他ブランド';
+const pool = () => inCat().filter(x => ui.brand === 'すべて' || group(x) === ui.brand);
+
+function setup() {
+  const cats = [...new Set(Q.map(x => x.cat))];
+  if (!cats.includes(ui.cat)) ui.cat = cats[0] || '';
+  const cc = $('#catChips');
+  cc.hidden = cats.length < 2;
+  cc.innerHTML = cats.map(c => `<button class="chip" data-c="${esc(c)}" aria-pressed="${c === ui.cat}">${esc(c)}<span>${Q.filter(x => x.cat === c).length}</span></button>`).join('');
+  const cnt = {};
+  inCat().forEach(x => cnt[x.brand] = (cnt[x.brand] || 0) + 1);
+  mainBrands = Object.keys(cnt).filter(b => cnt[b] >= 4).sort((a, b) => cnt[b] - cnt[a]);
+  const groups = ['すべて', ...mainBrands];
+  if (inCat().some(x => !mainBrands.includes(x.brand))) groups.push('その他ブランド');
+  if (!groups.includes(ui.brand)) ui.brand = 'すべて';
+  return groups;
+}
+function chipsHTML(groups) {
+  const all = inCat();
+  return groups.map(g => {
+    const n = g === 'すべて' ? all.length : all.filter(x => group(x) === g).length;
+    return `<button class="chip" data-b="${esc(g)}" aria-pressed="${g === ui.brand}">${esc(g)}<span>${n}</span></button>`;
+  }).join('');
+}
+
+function renderHome() {
+  const groups = setup();
+  const all = inCat(), p = pool();
+  const done = all.filter(x => status(x) === 'done').length;
+  const weakAll = all.filter(x => status(x) === 'weak').length;
+  $('#catLabel').textContent = `${ui.cat}編・${all.length}問`;
+  $('#sTotal').textContent = all.length;
+  $('#sDone').textContent = done;
+  $('#sWeak').textContent = weakAll;
+  $('#dialNum').textContent = `${done}/${all.length}`;
+  $('#icoWatch').style.display = ui.cat === '時計' ? '' : 'none';
+  $('#icoBag').style.display = ui.cat === 'バッグ' ? '' : 'none';
+  const pct = all.length ? Math.round(done / all.length * 100) : 0;
+  requestAnimationFrame(() => { $('#arc').style.strokeDasharray = `${pct} 100`; });
+  $('#brandChips').innerHTML = chipsHTML(groups);
+  const weakHere = p.filter(x => status(x) === 'weak').length;
+  $('#weakBtn').setAttribute('aria-disabled', weakHere ? 'false' : 'true');
+  $('#weakSub').textContent = weakHere ? `間違えた問題 ${weakHere}問` : '今のところ苦手はありません';
+  $('#startBtn').setAttribute('aria-disabled', p.length ? 'false' : 'true');
+  $('#brandBars').innerHTML = groups.filter(g => g !== 'すべて').map(g => {
+    const qs = all.filter(x => group(x) === g), d = qs.filter(x => status(x) === 'done').length, w = qs.filter(x => status(x) === 'weak').length;
+    return `<div class="bar"><span>${esc(g)}</span><i><b style="width:${qs.length ? d / qs.length * 100 : 0}%"></b></i><em>${d}/${qs.length}${w ? `・苦手${w}` : ''}</em></div>`;
+  }).join('') || '<p class="empty">問題がありません</p>';
+  save();
+}
+
+function show(id) {
+  ['home', 'quiz', 'result', 'list'].forEach(s => $('#' + s).hidden = s !== id);
+  window.scrollTo(0, 0);
+}
+
+function pick(list, n) {
+  return list.map(x => ({ x, k: Math.random() ** (1 / W[status(x)]) })).sort((a, b) => b.k - a.k).slice(0, n).map(o => o.x);
+}
+function choicesFor(x) {
+  const opts = [...new Set(x.opts.filter(o => o && o !== x.a))].slice(0, 3);
+  if (opts.length < 3) {
+    const cand = shuffle(Q.filter(o => o.id !== x.id && o.cat === x.cat && o.a !== x.a))
+      .sort((a, b) => (b.type === x.type) + (b.brand === x.brand) - (a.type === x.type) - (a.brand === x.brand));
+    for (const o of cand) { if (opts.length >= 3) break; if (!opts.includes(o.a)) opts.push(o.a); }
+  }
+  return shuffle([x.a, ...opts]);
+}
+
+function start(mode) {
+  const p = pool();
+  let list = mode === 'weak' ? shuffle(p.filter(x => status(x) === 'weak')).slice(0, 10) : pick(p, 10);
+  if (!list.length) { if (mode === 'weak') return start('mix'); return; }
+  run = { list, i: 0, ok: 0, miss: [], mode, answered: false };
+  show('quiz');
+  renderQ();
+}
+function renderQ() {
+  const x = run.list[run.i], n = run.list.length;
+  run.answered = false;
+  $('#progTxt').textContent = `${run.i + 1}/${n}`;
+  $('#progFill').style.width = `${run.i / n * 100}%`;
+  $('#qType').textContent = x.type || '問題';
+  const fig = $('#qFig'), img = $('#qImg');
+  if (x.img) { img.src = x.img; fig.hidden = false; } else { img.removeAttribute('src'); fig.hidden = true; }
+  $('#qText').textContent = x.q;
+  const box = $('#choices');
+  box.textContent = '';
+  choicesFor(x).forEach((c, i) => {
+    const b = document.createElement('button');
+    b.className = 'ch'; b.dataset.v = c;
+    const k = document.createElement('span'); k.className = 'k'; k.textContent = 'ABCD'[i];
+    const t = document.createElement('span'); t.textContent = c;
+    b.append(k, t);
+    b.addEventListener('click', () => answer(b));
+    box.append(b);
+  });
+  $('#fb').hidden = true;
+  const nb = $('#nextBtn');
+  nb.disabled = true;
+  nb.textContent = run.i === n - 1 ? '結果を見る' : '次へ';
+  window.scrollTo(0, 0);
+}
+function answer(btn) {
+  if (run.answered) return;
+  run.answered = true;
+  const x = run.list[run.i], ok = btn.dataset.v === x.a;
+  const s = stats[x.id] || { c: 0, w: 0, s: 0 };
+  const before = s.s;
+  if (ok) { s.c++; s.s++; run.ok++; } else { s.w++; s.s = 0; run.miss.push(x); }
+  stats[x.id] = s; save();
+  document.querySelectorAll('#choices .ch').forEach(b => {
+    b.disabled = true;
+    if (b.dataset.v === x.a) b.classList.add('ok');
+    else if (b === btn) b.classList.add('ng');
+    else b.classList.add('dim');
+  });
+  const fb = $('#fb');
+  fb.className = 'fb ' + (ok ? 'ok' : 'ng');
+  $('#fbHead').textContent = ok ? '正解' : `不正解　正解は「${x.a}」`;
+  $('#fbPoint').textContent = x.pt || '';
+  $('#fbNote').textContent = ok && before < 2 && s.s >= 2 ? '2回続けて正解。この問題は習得になりました。' : (!ok ? '苦手に入りました。あとで「苦手を復習」から出ます。' : '');
+  fb.hidden = false;
+  const nb = $('#nextBtn');
+  nb.disabled = false;
+  fb.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+}
+function next() {
+  if (!run || !run.answered) return;
+  run.i++;
+  if (run.i >= run.list.length) showResult(); else renderQ();
+}
+function qaCard(x) {
+  const s = status(x);
+  const mk = s === 'done' ? '<span class="mk done">習得</span>' : s === 'weak' ? '<span class="mk weak">苦手</span>' : '';
+  const img = x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy">` : '';
+  return `<article class="card qa"><div class="qa-m"><span class="tag">${esc(x.type || '問題')}</span><span>${esc(x.brand)}</span>${mk}</div>${img}<p class="qa-q">${esc(x.q)}</p><p class="qa-a">答え：${esc(x.a)}</p>${x.pt ? `<p class="qa-p">${esc(x.pt)}</p>` : ''}</article>`;
+}
+function showResult() {
+  const n = run.list.length, r = run.ok / n;
+  $('#scoreNum').textContent = run.ok;
+  $('#scoreTotal').textContent = `/${n}`;
+  $('#scoreMsg').textContent = r === 1 ? '全問正解。この調子で次の10問へ。' : r >= 0.7 ? 'あと少し。間違えた問題は下で見直せます。' : '間違えた問題は「苦手を復習」から何度でも出ます。';
+  $('#missWrap').hidden = !run.miss.length;
+  $('#missList').innerHTML = run.miss.map(qaCard).join('');
+  $('#againBtn').textContent = run.mode === 'weak' ? 'もう一度 苦手を復習' : '次の10問';
+  show('result');
+}
+function renderList() {
+  const groups = setup();
+  $('#listChips').innerHTML = chipsHTML(groups);
+  const term = $('#search').value.trim().toLowerCase();
+  const items = pool().filter(x => !term || [x.q, x.a, x.pt, x.brand, x.type, ...x.opts].join(' ').toLowerCase().includes(term));
+  $('#listCount').textContent = `${items.length}問`;
+  $('#listItems').innerHTML = items.map(qaCard).join('') || '<p class="card empty">見つかりませんでした</p>';
+}
+
+function onChip(e, after) {
+  const b = e.target.closest('.chip'); if (!b) return;
+  if (b.dataset.c !== undefined) { ui.cat = b.dataset.c; ui.brand = 'すべて'; }
+  if (b.dataset.b !== undefined) ui.brand = b.dataset.b;
+  save(); after();
+}
+$('#catChips').addEventListener('click', e => onChip(e, renderHome));
+$('#brandChips').addEventListener('click', e => onChip(e, renderHome));
+$('#listChips').addEventListener('click', e => onChip(e, renderList));
+$('#startBtn').addEventListener('click', () => { if (pool().length) start('mix'); });
+$('#weakBtn').addEventListener('click', () => { if (pool().some(x => status(x) === 'weak')) start('weak'); });
+$('#listBtn').addEventListener('click', () => { $('#search').value = ''; renderList(); show('list'); });
+$('#backBtn').addEventListener('click', () => { renderHome(); show('home'); });
+$('#search').addEventListener('input', renderList);
+$('#nextBtn').addEventListener('click', next);
+$('#quitBtn').addEventListener('click', () => { renderHome(); show('home'); });
+$('#againBtn').addEventListener('click', () => start(run && run.mode === 'weak' ? 'weak' : 'mix'));
+$('#homeBtn').addEventListener('click', () => { renderHome(); show('home'); });
+$('#resetBtn').addEventListener('click', () => { $('#resetBox').hidden = false; });
+$('#resetNo').addEventListener('click', () => { $('#resetBox').hidden = true; });
+$('#resetYes').addEventListener('click', () => { stats = {}; save(); $('#resetBox').hidden = true; renderHome(); });
+document.addEventListener('keydown', e => {
+  if ($('#quiz').hidden || e.target.tagName === 'INPUT') return;
+  if (!run.answered && '1234'.includes(e.key) && e.key) { const b = document.querySelectorAll('#choices .ch')[+e.key - 1]; if (b) answer(b); }
+  else if (run.answered && e.key === 'Enter' && document.activeElement !== $('#nextBtn')) { e.preventDefault(); next(); }
+});
+
+fetch('questions.csv', { cache: 'no-cache' })
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+  .then(buf => {
+    const rows = parseCSV(decode(buf).replace(/^﻿/, ''));
+    const h = rows.shift().map(s => s.trim());
+    const col = r => n => (r[h.indexOf(n)] ?? '').trim();
+    Q = rows.map(r => { const g = col(r); return { id: g('ID'), cat: g('カテゴリ') || 'その他', brand: g('ブランド') || '不明', type: g('形式'), img: g('画像'), q: g('問題'), a: g('正解'), opts: [g('選択肢2'), g('選択肢3'), g('選択肢4')].filter(Boolean), pt: g('見分けポイント') }; })
+      .filter(x => x.id && x.q && x.a);
+    renderHome();
+  })
+  .catch(() => { $('#catLabel').textContent = '問題ファイル（questions.csv）を読み込めませんでした'; });
+}
+</script>
+</body>
+</html>
