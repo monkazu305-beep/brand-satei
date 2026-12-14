@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ブランド査定帳</title>
-<meta name="claude:search" content="時計・バッグ・ジュエリー・アパレルのブランド知識を学ぶ4択クイズの学習ページ。型番・刻印・タグ・素材・特徴からモデル名やブランドを当て、時計のしくみ、地金やダイヤの基礎、査定で見るポイントも学ぶ。10問ずつ解き、間違えた問題は苦手として繰り返し出題され、一覧と検索で解説を読み返せる。えんじ色の査定トレーに置いた腕時計の文字盤で習得率を示す。単語帳やドリル、フラッシュカードに近い。">
+<meta name="claude:search" content="時計・バッグ・ジュエリー・アパレル・財布などの小物のブランド知識を学ぶ4択クイズの学習ページ。型番・刻印・タグ・素材・特徴からモデル名やブランドを当て、時計のしくみ、地金やダイヤの基礎、査定で見るポイントも学ぶ。10問ずつ解き、間違えた問題は苦手として繰り返し出題され、一覧と検索で解説を読み返せる。えんじ色の査定トレーに置いた腕時計の文字盤で習得率を示す。単語帳やドリル、フラッシュカードに近い。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
@@ -97,6 +97,11 @@ p{margin:0}button,input{font:inherit;color:inherit}:focus-visible{outline:3px so
       <g id="icoApparel" style="display:none" fill="none" stroke="#E9E4EA" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
         <path d="M56.5 38a3.5 3.5 0 1 1 3.5 3.5V45"/>
         <path d="M60 45L43.5 56.6a1.4 1.4 0 0 0 .8 2.5h31.4a1.4 1.4 0 0 0 .8-2.5z" fill="rgba(255,255,255,.08)"/>
+      </g>
+      <g id="icoSmall" style="display:none" fill="none" stroke="#E9E4EA" stroke-width="2.2" stroke-linejoin="round">
+        <rect x="43" y="41" width="34" height="23" rx="3.5" fill="rgba(255,255,255,.08)"/>
+        <rect x="61" y="48" width="16" height="9" rx="2.5"/>
+        <circle cx="70.5" cy="52.5" r="1.6" fill="#E9E4EA" stroke="none"/>
       </g>
       <g id="icoWatch">
       <g stroke="#E9E4EA" stroke-width="2.4" stroke-linecap="round">
@@ -284,7 +289,7 @@ function renderHome() {
   $('#sDone').textContent = done;
   $('#sWeak').textContent = weakAll;
   $('#dialNum').textContent = `${done}/${all.length}`;
-  const ico = { '時計': 'icoWatch', 'バッグ': 'icoBag', 'ジュエリー': 'icoJewel', 'アパレル': 'icoApparel' };
+  const ico = { '時計': 'icoWatch', 'バッグ': 'icoBag', 'ジュエリー': 'icoJewel', 'アパレル': 'icoApparel', '小物': 'icoSmall' };
   Object.values(ico).forEach(id => { $('#' + id).style.display = ico[ui.cat] === id ? '' : 'none'; });
   const pct = all.length ? Math.round(done / all.length * 100) : 0;
   requestAnimationFrame(() => { $('#arc').style.strokeDasharray = `${pct} 100`; });
